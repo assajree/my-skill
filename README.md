@@ -1,0 +1,47 @@
+# Universal AI Skill Hub (Master Repository)
+
+คลังรวม Master Skills สำหรับจัดเก็บและแปลงนำไปติดตั้งใช้งานกับ AI Coding Assistants ต่างๆ ได้แก่ **Antigravity**, **Claude Code**, และ **ChatGPT (Codex / OpenAI)** 
+
+โปรเจกต์นี้ใช้แนวคิด **Single Source of Truth** โดยเก็บ Master Definition ไว้ที่นี่เพียงที่เดียว และให้ AI แต่ละตัวทำหน้าที่อ่านข้อกำหนดใน [AGENTS.md](AGENTS.md) เพื่อแปลงและติดตั้ง (Install / Deploy) ลงใน Environment ของตัวเองได้ทันทีผ่าน Native File Operations
+
+---
+
+## 📁 โครงสร้างโปรเจกต์ (Project Structure)
+
+```text
+D:\me\skill/
+├── AGENTS.md                 # คู่มือและคำสั่งสำหรับ AI ในการติดตั้ง/แปลง Skill ไปยังแต่ละ Platform
+├── README.md                 # เอกสารภาพรวมและวิธีใช้งาน
+└── skills/                   # โฟลเดอร์เก็บ Master Skills
+    ├── learn/
+    │   └── SKILL.md          # Master Skill: สกัดบทเรียน/กฎเกณฑ์ อัปเดตลง AGENTS.md
+    └── grill-me/
+        └── SKILL.md          # Master Skill: สัมภาษณ์และตีกรอบงานทีละข้อ พร้อมแนะนำคำตอบ
+```
+
+---
+
+## 🎯 Master Skills ในคลัง
+
+| Skill Name | คำสั่งเรียกใช้ | คำอธิบาย |
+| :--- | :--- | :--- |
+| **`learn`** | `/learn` | วิเคราะห์บทสนทนา สกัดข้อผิดพลาดและบทเรียน นำเสนอและบันทึกลง `./AGENTS.md` ให้โดยอัตโนมัติ |
+| **`grill-me`** | `/grill-me` | สัมภาษณ์เจาะลึกความต้องการทีละ 1 คำถาม พร้อมตัวเลือก `(Recommended)` และสรุป Action Plan |
+
+---
+
+## 🚀 วิธีการสั่งให้ AI ติดตั้ง Skill (How to Install)
+
+เปิด Session กับ AI ตัวใดก็ได้ในโฟลเดอร์นี้ แล้วสั่งงานด้วยภาษาธรรมชาติ เช่น:
+
+### 1. สั่งติดตั้งใน **Claude Code**
+> *"ติดตั้ง skill `learn` และ `grill-me` ให้กับ Claude Code ในระดับ Global"*
+- AI จะอ่าน `skills/<skill>/SKILL.md` และนำไปติดตั้งที่ `~/.claude/skills/<skill>/SKILL.md`
+
+### 2. สั่งติดตั้งใน **Antigravity**
+> *"ติดตั้ง skill `grill-me` ให้กับ Antigravity ในโปรเจกต์นี้ (Workspace level)"*
+- AI จะนำไปวางที่ `.agents/skills/<skill>/SKILL.md` หรือ Global ที่ `~/.gemini/config/skills/<skill>/SKILL.md`
+
+### 3. สั่งติดตั้งใน **ChatGPT / Codex / OpenAI**
+> *"แปลงและติดตั้ง skill `learn` สำหรับ OpenAI Codex / ChatGPT"*
+- AI จะแปลงเป็น System Instructions หรือ Custom Instructions / `.codex/instructions.md` ตามที่ระบุไว้ใน [AGENTS.md](AGENTS.md)
