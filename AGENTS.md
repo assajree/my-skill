@@ -5,8 +5,8 @@
 ---
 
 ## 🎯 วัตถุประสงค์ของ Repository
-1. ทำหน้าที่เป็น **Single Source of Truth** สำหรับ AI Skills ที่ใช้งานบ่อย
-2. จัดเก็บ Master Skill ในรูปแบบ Markdown พร้อม YAML Frontmatter มาตรฐานภายใต้ `skills/<skill-name>/SKILL.md`
+1. ทำหน้าที่เป็น **Single Source of Truth** สำหรับ AI Skills และ Global Rules ที่ใช้งานบ่อย
+2. จัดเก็บ Master Skill ในรูปแบบ Markdown พร้อม YAML Frontmatter มาตรฐานภายใต้ `skills/<skill-name>/SKILL.md` และจัดเก็บ Master Rules / Preferences ภายใต้ `rules/<rule-name>.md`
 3. ใช้ **Native File Operations** ของ AI ในการแปลงและติดตั้ง (Install / Deploy / Sync) ไปยัง Platform ต่างๆ ตามคำสั่งของผู้ใช้โดยไม่ต้องพึ่งพาสคริปต์ภายนอก
 
 ---
@@ -23,6 +23,17 @@
 | **Antigravity** | Workspace / Project | `.agents/skills/<skill-name>/SKILL.md` | YAML Frontmatter + Markdown |
 | **ChatGPT / Codex** | Project-level (CLI) | `.codex/instructions.md` หรือ `AGENTS.md` | Plain Markdown System Prompt |
 | **ChatGPT (Web UI)** | Custom GPTs / Instructions | ข้อความ System Prompt สำหรับคัดลอกใส่ใน Custom Instructions / Custom GPT |
+
+### สำหรับ Master Rules (`rules/<rule-name>.md`)
+เมื่อผู้ใช้สั่งให้ติดตั้ง Rule (เช่น *"ติดตั้ง rule `thai-communication` เป็น Global Rule"*):
+
+| AI Platform | ระดับขอบเขต (Scope) | พาธปลายทาง (Target Path) | วิธีติดตั้ง |
+| :--- | :--- | :--- | :--- |
+| **Antigravity** | Global User | `~/.gemini/config/GEMINI.md` | เขียนหรือผนวก (Append) เนื้อหาจาก `rules/<rule-name>.md` |
+| **Antigravity** | Workspace / Project | `GEMINI.md` หรือ `.agents/rules/<rule-name>.md` | เขียนหรือผนวกเนื้อหาจาก `rules/<rule-name>.md` |
+| **Claude Code** | Global (แนะนำ) | `~/.claude/CLAUDE.md` | เขียนหรือผนวกเนื้อหาจาก `rules/<rule-name>.md` |
+| **Claude Code** | Project-specific | `CLAUDE.md` หรือ `.claude/rules/<rule-name>.md` | เขียนหรือผนวกเนื้อหาจาก `rules/<rule-name>.md` |
+| **ChatGPT / Codex** | Global / Project | `~/.codex/AGENTS.md` หรือ Custom Instructions | คัดลอก/ผนวกเนื้อหาเป็น Plain Markdown |
 
 ---
 

@@ -10,8 +10,10 @@
 
 ```text
 D:\me\skill/
-├── AGENTS.md                 # คู่มือและคำสั่งสำหรับ AI ในการติดตั้ง/แปลง Skill ไปยังแต่ละ Platform
+├── AGENTS.md                 # คู่มือและคำสั่งสำหรับ AI ในการติดตั้ง/แปลง Skill และ Rule ไปยังแต่ละ Platform
 ├── README.md                 # เอกสารภาพรวมและวิธีใช้งาน
+├── rules/                    # โฟลเดอร์เก็บ Master Rules / Global Preferences
+│   └── thai-communication.md # กฎการสื่อสารเป็นภาษาไทย (แผน, สรุป, Artifact)
 └── skills/                   # โฟลเดอร์เก็บ Master Skills
     ├── learn/
     │   └── SKILL.md          # Master Skill: สกัดบทเรียน/กฎเกณฑ์ อัปเดตลง AGENTS.md
@@ -30,6 +32,14 @@ D:\me\skill/
 | **`learn`** | `/learn` | วิเคราะห์บทสนทนา สกัดข้อผิดพลาดและบทเรียน นำเสนอและบันทึกลง `./AGENTS.md` ให้โดยอัตโนมัติ |
 | **`grill-me`** | `/grill-me` | สัมภาษณ์เจาะลึกความต้องการทีละ 1 คำถาม พร้อมตัวเลือก `(Recommended)` และสรุป Action Plan |
 | **`bedtime-poweroff`** | เรียกใช้เมื่อสั่งปิดเครื่องนอน | จบ/พักงานก่อนนอนโดยไม่แตะ Git อัตโนมัติ ถ้าติดอะไรให้สรุปคำถามไว้รอตอนเช้า แล้วตั้งปิดเครื่องหน่วง 60 วินาที (รองรับ Linux `systemd-run --user` และ Windows `shutdown /s /t 60`) |
+
+---
+
+## 📜 Master Rules / Global Preferences ในคลัง
+
+| Rule Name | ไฟล์ต้นฉบับ | คำอธิบาย |
+| :--- | :--- | :--- |
+| **`thai-communication`** | [rules/thai-communication.md](rules/thai-communication.md) | กำหนดให้ AI ตอบโต้, เขียนแผน (`/plan`), สรุปผล (`/learn`), และ Artifacts เป็นภาษาไทย โดยคงโค้ด คำสั่ง CLI, comments และ git commits เป็นภาษาอังกฤษ |
 
 ---
 
