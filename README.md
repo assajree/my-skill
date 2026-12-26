@@ -19,8 +19,10 @@ D:\me\skill/
     │   └── SKILL.md          # Master Skill: สกัดบทเรียน/กฎเกณฑ์ อัปเดตลง AGENTS.md
     ├── grill-me/
     │   └── SKILL.md          # Master Skill: สัมภาษณ์และตีกรอบงานทีละข้อ พร้อมแนะนำคำตอบ
-    └── bedtime-poweroff/
-        └── SKILL.md          # Master Skill: ปิดเครื่องนอนอย่างปลอดภัย (หน่วง 60 วิ หลังสรุป, ติดอะไรค่อยถามตอนเช้า)
+    ├── bedtime-poweroff/
+    │   └── SKILL.md          # Master Skill: ปิดเครื่องนอนอย่างปลอดภัย (หน่วง 60 วิ หลังสรุป, ติดอะไรค่อยถามตอนเช้า)
+    └── phased-subagent-goal/
+        └── SKILL.md          # Master Skill: Coordinator + 1 sequential subagent ต่อ Phase สำหรับ /goal ระยะยาว + Auto-Learn
 ```
 
 ---
@@ -32,6 +34,7 @@ D:\me\skill/
 | **`learn`** | `/learn` | วิเคราะห์บทสนทนา สกัดข้อผิดพลาดและบทเรียน นำเสนอและบันทึกลง `./AGENTS.md` ให้โดยอัตโนมัติ |
 | **`grill-me`** | `/grill-me` | สัมภาษณ์เจาะลึกความต้องการทีละ 1 คำถาม พร้อมตัวเลือก `(Recommended)` และสรุป Action Plan |
 | **`bedtime-poweroff`** | เรียกใช้เมื่อสั่งปิดเครื่องนอน | จบ/พักงานก่อนนอนโดยไม่แตะ Git อัตโนมัติ ถ้าติดอะไรให้สรุปคำถามไว้รอตอนเช้า แล้วตั้งปิดเครื่องหน่วง 60 วินาที (รองรับ Linux `systemd-run --user` และ Windows `shutdown /s /t 60`) |
+| **`phased-subagent-goal`** | เรียกใช้กับ `/goal` หลาย Phase | แยก Main Agent เป็น Coordinator และสปอว์น `self` subagent ทีละ Phase แบบ sequential (fresh context ทุก Phase) พร้อม Fix-First regression, Direct Auto-Learn, Metric Stop Conditions และ Graceful Stop |
 
 ---
 
