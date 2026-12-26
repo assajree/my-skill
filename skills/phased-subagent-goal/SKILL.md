@@ -59,6 +59,7 @@ After each phase subagent completes:
 - If the user requested shutting down the PC upon completion, follow the `bedtime-poweroff` skill **only after** all commits, clean-state checks, and the final summary are ready.
 
 ## 5. Graceful Stop & Mid-Run Pause Protocol
+- **Cancel Deferred End-of-Goal Side Effects:** On any mid-run pause/stop, **skip** pre-authorized end-of-goal actions (e.g. `git push`, target-device `poweroff`, host `bedtime-poweroff`) unless the user explicitly asks to still run them.
 - **Stop after current phase** (e.g., *"stop after this phase"*): Let the active phase subagent finish its verification, cleanup, and local commit, then write `HANDOFF_PHASE<N+1>.md` (locally committed), present the consolidated summary, and emit `<!-- GOAL_CANCELLED -->` (if under `/goal`).
 - **Stop immediately** (e.g., *"stop now"*):
   1. Terminate the active phase subagent (`manage_subagents kill`).
