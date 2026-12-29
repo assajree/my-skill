@@ -15,11 +15,13 @@ description: >-
 
 Verified hardware/driver pitfalls and profiling workflows on **R36H / R36S (`playOS`, RK3326, Mali-G31 MP2 `v1.r13p0`, Kernel `4.4.189`)**.
 
-## 1. SDL3 KMSDRM Gotchas (Kernel 4.4.189)
+## 1. SDL3 KMSDRM & Input Gotchas (Kernel 4.4.189)
 - **`ERROR: Could not queue pageflip: -22` (`-EINVAL`)**:
   - Cause 1: `SDL_GL_SetSwapInterval(0)` requests `DRM_MODE_PAGE_FLIP_ASYNC`, unsupported on Rockchip Kernel 4.4. Fix: Keep `SDL_GL_SetSwapInterval(1)` on KMSDRM.
   - Cause 2: Creating a **second `SDL_Window`** (e.g., auxiliary Win32 `"BlockingWindow"` before cinematics) steals the single DRM CRTC and causes `pageflip: -22` on every subsequent frame of the main window. Fix: Keep auxiliary/blocking windows headless (`!w->sdl`, skip `SDL_CreateWindow`) and make GDI fill/erase paths (`GdiFillWindow`) return `true` as a safe no-op for them.
 - **Case-sensitive driver name trap**: `SDL_GetCurrentVideoDriver()` returns lowercase `"kmsdrm"`. Always compare with `SDL_strcasecmp(vdrv, "kmsdrm") == 0`.
+- **Dual-Layer Live Input Probe (`evdev` + `SDL3` `ctypes`)**: When verifying gamepad button collisions or mappings on `playOS` over SSH, read `/dev/input/event*` alongside `ctypes.CDLL(".../libSDL3.so.0")` with the launcher's `SDL_GAMECONTROLLERCONFIG` in one script — always prefix with `LD_PRELOAD=.../libmali_gbm_shim.so` or `dlopen` fails with `undefined symbol: gbm_bo_get_offset`.
+- **Verified `GO-Super Gamepad` (`484b:1100`) R3 vs. Volume Keys**: On R36H `playOS`, `Vol+`/`Vol-` fire exclusively on `event3: odroidgo3-keys` (`KEY_VOLUMEUP=115` / `KEY_VOLUMEDOWN=114`, 0 SDL3 events), while `L3`/`R3` fire exclusively on `event2: GO-Super Gamepad` (`BTN_TRIGGER_HAPPY3=706` → `b14`/`leftstick`, `BTN_TRIGGER_HAPPY4=707` → `b15`/`rightstick`); standalone `R3` does not collide with `Vol+` and is safe to bind.
 
 ## 2. Mali-G31 MP2 (`v1.r13p0`) GLES 3.2 Rules
 - **Streaming VBO/IBO/UBO**:
