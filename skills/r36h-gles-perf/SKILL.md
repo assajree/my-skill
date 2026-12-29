@@ -17,8 +17,8 @@ Verified hardware/driver pitfalls and profiling workflows on **R36H / R36S (`pla
 
 ## 1. SDL3 KMSDRM Gotchas (Kernel 4.4.189)
 - **`ERROR: Could not queue pageflip: -22` (`-EINVAL`)**:
-  - Cause: `SDL_GL_SetSwapInterval(0)` requests `DRM_MODE_PAGE_FLIP_ASYNC`, unsupported on Rockchip Kernel 4.4.
-  - Fix: Keep `SDL_GL_SetSwapInterval(1)` when running on KMSDRM.
+  - Cause 1: `SDL_GL_SetSwapInterval(0)` requests `DRM_MODE_PAGE_FLIP_ASYNC`, unsupported on Rockchip Kernel 4.4. Fix: Keep `SDL_GL_SetSwapInterval(1)` on KMSDRM.
+  - Cause 2: Creating a **second `SDL_Window`** (e.g., auxiliary Win32 `"BlockingWindow"` before cinematics) steals the single DRM CRTC and causes `pageflip: -22` on every subsequent frame of the main window. Fix: Keep auxiliary/blocking windows headless (`!w->sdl`, skip `SDL_CreateWindow`) and make GDI fill/erase paths (`GdiFillWindow`) return `true` as a safe no-op for them.
 - **Case-sensitive driver name trap**: `SDL_GetCurrentVideoDriver()` returns lowercase `"kmsdrm"`. Always compare with `SDL_strcasecmp(vdrv, "kmsdrm") == 0`.
 
 ## 2. Mali-G31 MP2 (`v1.r13p0`) GLES 3.2 Rules
@@ -43,6 +43,8 @@ Verified hardware/driver pitfalls and profiling workflows on **R36H / R36S (`pla
     - On Mali-G31 MP2, routing `tex_count == 1` draws through an 8-sampler fragment shader causes fragment register pressure (`+4–5 ms` GPU `swap` regression). Compile tiered `1 / 4 / 8`-slot fragment shaders selected dynamically by `cmd.tex_count` at draw time, and keep a `*_NO_MTEX_BATCH=1` A/B toggle.
     - Pass packed 32-bit vertex colors (`0xAARRGGBB`) as hardware `GL_UNSIGNED_BYTE` (`size=4, normalized=GL_TRUE`) with `.zyxw` swizzle instead of `GL_UNSIGNED_INT` shader bit-unpacking.
     - Allocate `MapDraw()` directly inside the active staging slot's vertex/index buffers (aligned to `stride`, with rollback guard on multi-texture merge) to eliminate double-copy staging overhead.
+  - **Native `YUV420P` Video Playback on Existing GLES Render Thread**:
+    - On KMSDRM, decode video (`libavformat`/`libavcodec`) and upload `Y`/`U`/`V` planes into 3× `GL_R8` textures (`GL_UNPACK_ROW_LENGTH` for FFmpeg `linesize[]`) using a BT.601 fragment shader + `FitRect` letterbox + optional RGBA8 subtitle texture directly on the existing `GlesDevice` Render Thread (`SDL_GLContext`) rather than opening a second window/player, yielding `0` dropped frames and `0` pageflip errors.
 
 ## 3. Safe Governor Lock Pattern for `playOS` Launchers
 - User `ark` has `(root) NOPASSWD: ALL`.
