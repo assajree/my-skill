@@ -45,6 +45,8 @@ Verified hardware/driver pitfalls and profiling workflows on **R36H / R36S (`pla
     - Allocate `MapDraw()` directly inside the active staging slot's vertex/index buffers (aligned to `stride`, with rollback guard on multi-texture merge) to eliminate double-copy staging overhead.
   - **Native `YUV420P` Video Playback on Existing GLES Render Thread**:
     - On KMSDRM, decode video (`libavformat`/`libavcodec`) and upload `Y`/`U`/`V` planes into 3× `GL_R8` textures (`GL_UNPACK_ROW_LENGTH` for FFmpeg `linesize[]`) using a BT.601 fragment shader + `FitRect` letterbox + optional RGBA8 subtitle texture directly on the existing `GlesDevice` Render Thread (`SDL_GLContext`) rather than opening a second window/player, yielding `0` dropped frames and `0` pageflip errors.
+  - **Drift-Free Software FPS Cap on Async GLES + KMSDRM (`SwapInterval(1)`)**:
+    - Because RK3326 KMSDRM mandates `SDL_GL_SetSwapInterval(1)` and does not reliably support `SwapInterval > 1`, implement configurable frame caps (e.g. `15/20/30/60`, `0=VSync`) via a monotonic `SDL_GetTicksNS()` + `SDL_DelayNS()` pacer on the **Main Thread** **after** `SubmitCurrentSlot(true)` and **outside** the device mutex (so the Render Thread presents immediately with minimum latency while the Main Thread sleeps). Reset `next_ns = now + period` whenever `now > next_ns + period` to prevent burst catch-up after hitches/loads, and exempt loading-bar throttled frames and `PresentMovieFrame()` cinematics.
 
 ## 3. Safe Governor Lock Pattern for `playOS` Launchers
 - User `ark` has `(root) NOPASSWD: ALL`.
