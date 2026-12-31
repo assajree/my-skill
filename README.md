@@ -14,7 +14,8 @@ D:\me\skill/
 ├── README.md                 # เอกสารภาพรวมและวิธีใช้งาน
 ├── rules/                    # โฟลเดอร์เก็บ Master Rules / Global Preferences
 │   ├── thai-communication.md # กฎการสื่อสารเป็นภาษาไทย (แผน, สรุป, Artifact)
-│   └── skill-hub-sync.md     # กฎ Auto-Sync Global Skills/Rules เข้า my-skill + commit & push อัตโนมัติ
+│   ├── skill-hub-sync.md     # กฎ Auto-Sync Global Skills/Rules เข้า my-skill + commit & push อัตโนมัติ
+│   └── r36h-screenshots.md   # กฎระบุ path ภาพแคปหน้าจอบน R36H (/roms/00_screenshots/) สำหรับทุก session
 └── skills/                   # โฟลเดอร์เก็บ Master Skills
     ├── learn/
     │   └── SKILL.md          # Master Skill: สกัดบทเรียน/กฎเกณฑ์ อัปเดตลง AGENTS.md
@@ -48,6 +49,7 @@ D:\me\skill/
 | :--- | :--- | :--- |
 | **`thai-communication`** | [rules/thai-communication.md](rules/thai-communication.md) | กำหนดให้ AI ตอบโต้, เขียนแผน (`/plan`), สรุปผล (`/learn`), และ Artifacts เป็นภาษาไทย โดยคงโค้ด คำสั่ง CLI, comments และ git commits เป็นภาษาอังกฤษ |
 | **`skill-hub-sync`** | [rules/skill-hub-sync.md](rules/skill-hub-sync.md) | Auto-sync ทุก Global Skill/Rule ที่สร้างหรืออัปเดตเข้า `/mnt/d/Project/my-skill` พร้อมอัปเดต `README.md` และ `git commit` + `git push origin master` อัตโนมัติ (เฉพาะ repo นี้เท่านั้น) |
+| **`r36h-screenshots`** | [rules/r36h-screenshots.md](rules/r36h-screenshots.md) | ระบุ path ภาพแคปหน้าจอบนเครื่อง R36H (`/roms/00_screenshots/screenshot_YYYYMMDD_HHMMSS.png`) และวิธีดึงผ่าน SSH/SCP เพื่อให้ทุก session รู้ทันทีเมื่อผู้ใช้พูดถึง screenshot |
 
 ---
 
