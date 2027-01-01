@@ -20,28 +20,29 @@ This Global Skill defines the unified TUI standard for **all R36H / R36S handhel
 
 ## 1. Standard Gamepad Controls (`gptokeyb` + `ESCDELAY`)
 
-Always generate a dedicated per-script `/tmp/<tool>_keys.gptk` file (never fall back to `/opt/inttools/keys.gptk` and do **not** invert A/B via `swap_ab`):
+Always generate a dedicated per-script `/tmp/<tool>_keys.gptk` file (never fall back to `/opt/inttools/keys.gptk`). Resolve `A`/`B` dynamically from `/home/ark/.config/playfe/playfe.cfg` (`swap_ab`):
+
+- **`swap_ab=true` / `1` / `yes`:** `OK_BUTTON="a"`, `BACK_BUTTON="b"` (`a = enter`, `b = esc`)
+- **`swap_ab=false` (or unset / default):** `OK_BUTTON="b"`, `BACK_BUTTON="a"` (`b = enter`, `a = esc`)
+- **Do NOT bind `x = esc` or `y = esc`.**
 
 ```ini
 up = up
 down = down
 left = left
 right = right
-a = enter
-b = enter
-x = esc
-y = esc
+${OK_BUTTON} = enter
+${BACK_BUTTON} = esc
 select = tab
 start = enter
 ```
 
 * **D-Pad Up / Down:** Move menu selection.
 * **D-Pad Left / Right:** Switch between bottom buttons (`<OK>` / `<Exit>`, `<Yes>` / `<No>`).
-* **Button A / B (`enter`):** Execute the currently highlighted bottom button.
-* **Button X / Y (`esc`):** Back (`dialog` exit code `255`).
-* **`export ESCDELAY=10`:** Always export before invoking `dialog` so `X`/`Y` responds immediately without ncurses' 1000 ms ESC delay.
-* **Global `--backtitle`:** Keep concise and `<= 60` chars (64-column `Lat7-TerminusBold20x10` console), e.g.:
-  `"<Tool Name> | A,B = OK | X,Y = BACK"`
+* **OK Button (`enter`):** Execute the currently highlighted bottom button (`A` when `swap_ab=true`, `B` when `swap_ab=false`).
+* **Back Button (`esc`):** Back (`dialog` exit code `255`) (`B` when `swap_ab=true`, `A` when `swap_ab=false`).
+* **`export ESCDELAY=10`:** Always export before invoking `dialog` so the Back button responds immediately without ncurses' 1000 ms ESC delay.
+* **No `--backtitle`:** Omit `--backtitle` from all `dialog` calls to keep the 640x480 console clean.
 
 ---
 
@@ -56,14 +57,14 @@ start = enter
    * Always pass `--no-tags` to `dialog --menu` so lists render clean human-readable labels without leading tag numbers.
 3. **Sub-Menu `"Back"` Row:**
    * Always place `"__BACK__" "Back"` as the **last item** in every sub-menu list.
-   * Selecting `"Back"` (`RET=0`, `CHOICE="__BACK__"`) or pressing `X`/`Y` (`RET=255`) returns immediately to the parent menu without exit confirmation.
+   * Selecting `"Back"` (`RET=0`, `CHOICE="__BACK__"`) or pressing the Back button (`RET=255`) returns immediately to the parent menu without exit confirmation.
    * Selecting `<Exit>` (`RET=1`) from any screen exits immediately (`exit 0`).
 4. **Main Menu Exit & Confirm-Before-Exit:**
    * Do **not** add a duplicate `"Exit"` row inside the Main Menu list (`<Exit>` is already on the bottom bar).
    * Selecting `<Exit>` (`RET=1`) exits immediately (`exit 0`).
-   * Pressing `X`/`Y` (`RET=255`) on the Main Menu prompts confirmation with `<No>` focused by default:
+   * Pressing the Back button (`RET=255`) on the Main Menu prompts confirmation with `<No>` focused by default:
      ```bash
-     dialog --backtitle "$BACKTITLE" --title "Confirm Exit" \
+     dialog --title "Confirm Exit" \
          --defaultno --yesno "\nAre you sure you want to exit?" 7 44 \
          < "$DIALOG_IN" > "$DIALOG_OUT" 2>/dev/null
      [ $? -eq 0 ] && exit 0
@@ -76,10 +77,10 @@ start = enter
 
 ## 3. Action Completion & Exit Lifecycle
 
-* **Install & Uninstall (One-Shot):** Show summary `--msgbox` (`Press A/B or Enter to exit.`) and call `exit 0`.
-* **Single-Config Tools (1 setting):** After saving, show summary `--msgbox` (`Press A/B or Enter to exit.`) and call `exit 0`.
+* **Install & Uninstall (One-Shot):** Show summary `--msgbox` (`Press OK to exit.`) and call `exit 0`.
+* **Single-Config Tools (1 setting):** After saving, show summary `--msgbox` (`Press OK to exit.`) and call `exit 0`.
 * **Instant-Feedback Toggle Tools (e.g. `Set_LED.sh`):** Apply immediately and loop back to Main Menu without a blocking `--msgbox` so hardware state can be observed live.
-* **Multi-Config Tools (>= 2 settings):** After saving, show `--msgbox` (`Press A/B or Enter to continue.`) and return to the Main/Parent Menu.
+* **Multi-Config Tools (>= 2 settings):** After saving, show `--msgbox` (`Press OK to continue.`) and return to the Main/Parent Menu.
 
 ---
 
@@ -118,7 +119,6 @@ if [ -n "$SSH_TTY" ] || [ -n "$SSH_CLIENT" ] || [ -n "$SSH_CONNECTION" ]; then
     IS_SSH=1
 fi
 
-BACKTITLE="My Tool | A,B = OK | X,Y = BACK"
 GPTOKEYB_PID=""
 GPTOKEYB_BIN=""
 CHOICE_TMP="/tmp/my_tool_choice.$$"
@@ -150,15 +150,28 @@ if [ "$IS_SSH" -eq 0 ]; then
         killall -9 gptokeyb 2>/dev/null || true
         sleep 0.1
 
-        cat << 'EOF' > "$GPTK_CONF"
+        # Dynamic A/B resolution from playOS (playfe.cfg) swap_ab
+        OK_BUTTON="b"
+        BACK_BUTTON="a"
+        PLAYFE_CFG="/home/ark/.config/playfe/playfe.cfg"
+        if [ -f "$PLAYFE_CFG" ]; then
+            SWAP_VAL=$(grep -i '^swap_ab=' "$PLAYFE_CFG" 2>/dev/null | cut -d'=' -f2 | tr -d ' "\r\n' | tr '[:upper:]' '[:lower:]')
+            if [ "$SWAP_VAL" = "true" ] || [ "$SWAP_VAL" = "1" ] || [ "$SWAP_VAL" = "yes" ]; then
+                OK_BUTTON="a"
+                BACK_BUTTON="b"
+            fi
+        elif [ -f "/var/cache/Switch_AB" ] || grep -q '<bool name="InvertButtons" value="true"' /home/ark/.emulationstation/es_settings.cfg 2>/dev/null; then
+            OK_BUTTON="b"
+            BACK_BUTTON="a"
+        fi
+
+        cat << EOF > "$GPTK_CONF"
 up = up
 down = down
 left = left
 right = right
-a = enter
-b = enter
-x = esc
-y = esc
+${OK_BUTTON} = enter
+${BACK_BUTTON} = esc
 select = tab
 start = enter
 EOF
@@ -194,7 +207,6 @@ show_submenu() {
     local sub_default="opt_a"
     while true; do
         dialog \
-            --backtitle "$BACKTITLE" \
             --title "Sub-Menu" \
             --no-tags \
             --default-item "$sub_default" \
@@ -218,13 +230,13 @@ show_submenu() {
         sub_default="$choice"
         case "$choice" in
             "opt_a")
-                dialog --backtitle "$BACKTITLE" --title "Processing..." \
+                dialog --title "Processing..." \
                     --infobox "\n  Applying Option A... Please wait." \
                     6 48 < "$DIALOG_IN" > "$DIALOG_OUT" 2>/dev/null
                 sleep 0.5
-                dialog --backtitle "$BACKTITLE" --title "Done" \
+                dialog --title "Done" \
                     --ok-label "OK" \
-                    --msgbox "\nOption A applied!\n\nPress A/B or Enter to continue." \
+                    --msgbox "\nOption A applied!\n\nPress OK to continue." \
                     9 48 < "$DIALOG_IN" > "$DIALOG_OUT" 2>/dev/null
                 ;;
             "opt_b")
@@ -232,7 +244,7 @@ show_submenu() {
                     echo "30" ; echo "XXX" ; echo "Preparing..." ; echo "XXX" ; sleep 0.3
                     echo "70" ; echo "XXX" ; echo "Working..."   ; echo "XXX" ; sleep 0.3
                     echo "100"; echo "XXX" ; echo "Complete!"    ; echo "XXX" ; sleep 0.2
-                ) | dialog --backtitle "$BACKTITLE" --title "Progress" \
+                ) | dialog --title "Progress" \
                     --gauge "\nPlease wait..." 8 50 0 > "$DIALOG_OUT" 2>/dev/null
                 ;;
         esac
@@ -242,7 +254,6 @@ show_submenu() {
 MAIN_DEFAULT="sub"
 while true; do
     dialog \
-        --backtitle "$BACKTITLE" \
         --title "Main Menu" \
         --no-tags \
         --default-item "$MAIN_DEFAULT" \
@@ -259,7 +270,7 @@ while true; do
     if [ $RET -eq 1 ]; then
         exit 0
     elif [ $RET -eq 255 ]; then
-        dialog --backtitle "$BACKTITLE" --title "Confirm Exit" \
+        dialog --title "Confirm Exit" \
             --defaultno --yesno "\nAre you sure you want to exit?" 7 44 \
             < "$DIALOG_IN" > "$DIALOG_OUT" 2>/dev/null
         [ $? -eq 0 ] && exit 0
@@ -272,9 +283,9 @@ while true; do
     case "$CHOICE" in
         "sub")  show_submenu ;;
         "info")
-            dialog --backtitle "$BACKTITLE" --title "Info" \
+            dialog --title "Info" \
                 --ok-label "OK" \
-                --msgbox "\nHello from R36H standard TUI!\n\nPress A/B or Enter to continue." \
+                --msgbox "\nHello from R36H standard TUI!\n\nPress OK to continue." \
                 9 48 < "$DIALOG_IN" > "$DIALOG_OUT" 2>/dev/null
             ;;
     esac
